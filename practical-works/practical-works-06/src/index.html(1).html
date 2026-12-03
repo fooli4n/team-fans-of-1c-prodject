@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Прототип: сервис рекомендаций компьютерных игр</title>
+<style>
+  :root { --accent:#2a78d6; --accent-dark:#1f5fb0; --ink:#0b0b0b; --muted:#666; --line:#d4d4d0; --bg:#f6f6f3; --card:#fff; --soft:#e8eef7; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", Calibri, Arial, sans-serif; color:var(--ink); background:var(--bg); line-height:1.4; }
+  a { color:inherit; text-decoration:none; }
+  button, input, select { font:inherit; }
+  .wrap { max-width:1000px; margin:0 auto; padding:0 16px; }
+  header.top { background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+  header.top .wrap { display:flex; align-items:center; gap:8px; min-height:56px; }
+  .logo { font-weight:700; background:var(--soft); padding:8px 14px; border-radius:6px; margin-right:12px; }
+  nav.main { display:flex; gap:4px; flex:1; }
+  nav.main a, nav.main button { padding:8px 14px; border-radius:6px; border:0; background:transparent; cursor:pointer; color:var(--ink); }
+  nav.main a:hover, nav.main button:hover { background:var(--soft); }
+  nav.main a.active { background:var(--accent); color:#fff; font-weight:600; }
+  nav.main .spacer { flex:1; }
+  nav.bottom { display:none; }
+  main { padding:20px 0 40px; }
+  h1 { font-size:24px; margin:0 0 14px; } h2 { font-size:18px; margin:22px 0 10px; }
+  .btn { display:inline-block; padding:10px 16px; border:1px solid var(--accent-dark); background:var(--accent); color:#fff; border-radius:6px; cursor:pointer; font-weight:600; text-align:center; }
+  .btn:hover { background:var(--accent-dark); }
+  .btn.alt { background:#e4e4e0; color:var(--ink); border-color:#b5b5b0; }
+  .btn.alt:hover { background:#d6d6d1; }
+  .btn.small { padding:6px 10px; font-size:14px; }
+  .btn.on { background:#1c7a4a; border-color:#1c7a4a; }
+  input[type=text], input[type=email], input[type=password], input[type=number], select { width:100%; padding:10px 12px; border:1px solid #aaa; border-radius:6px; background:#fff; }
+  .field { display:block; margin:10px 0; font-weight:600; font-size:14px; }
+  .field > input, .field > select { margin-top:4px; font-weight:400; }
+  .field .row { margin-top:4px; font-weight:400; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .grow { flex:1; min-width:140px; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; }
+  .err { color:#b3261e; font-size:14px; min-height:18px; margin:6px 0; }
+  .note { color:var(--muted); font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:14px; }
+  .gcard { display:block; background:var(--card); border:1px solid var(--line); border-radius:8px; overflow:hidden; transition:box-shadow .15s; }
+  .gcard:hover { box-shadow:0 2px 10px rgba(0,0,0,.15); }
+  .cover { display:flex; align-items:flex-end; padding:10px; color:#fff; font-weight:700; font-size:16px; min-height:110px; text-shadow:0 1px 3px rgba(0,0,0,.5); }
+  .gcard .info { padding:10px 12px 12px; }
+  .gcard .title { font-weight:700; } .meta { color:var(--muted); font-size:13px; }
+  .price { font-weight:700; } .price s { color:var(--muted); font-weight:400; margin-right:4px; }
+  .badge { display:inline-block; background:#d9f0e3; color:#145c37; font-size:12px; padding:1px 6px; border-radius:4px; margin-left:4px; }
+  .reason { font-size:12px; color:var(--accent-dark); margin-top:4px; }
+  .tabs { display:flex; gap:0; margin-bottom:14px; }
+  .tabs button { flex:1; padding:10px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  .tabs button.active { background:#dce8f8; border-color:var(--accent); font-weight:700; }
+  .filters { display:grid; grid-template-columns:260px 1fr; gap:16px; align-items:start; }
+  .checks { font-weight:400; } .checks label { display:inline-flex; align-items:center; gap:6px; margin:4px 10px 4px 0; font-weight:400; }
+  .listrow { display:flex; align-items:center; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px; margin-bottom:8px; }
+  .listrow .cover { width:70px; min-height:60px; border-radius:6px; font-size:11px; padding:6px; }
+  .stars button { background:none; border:0; cursor:pointer; font-size:24px; color:#c9a100; padding:0 2px; }
+  .detail { display:grid; grid-template-columns:260px 1fr; gap:20px; }
+  .detail .cover { min-height:300px; border-radius:8px; font-size:22px; }
+  .authbox { max-width:420px; margin:40px auto; }
+  .authbox .logo { display:block; text-align:center; margin:0 0 16px; padding:14px; }
+  #toast { position:fixed; left:50%; bottom:80px; transform:translateX(-50%); background:#222; color:#fff; padding:10px 18px; border-radius:8px; opacity:0; pointer-events:none; transition:opacity .2s; z-index:20; max-width:90vw; }
+  #toast.show { opacity:1; }
+  .banner { background:var(--soft); border:1px solid #c5d5ee; border-radius:8px; padding:12px 14px; margin-bottom:16px; }
+  .empty { padding:24px; text-align:center; color:var(--muted); }
+  @media (max-width:700px) {
+    nav.main { display:none; }
+    header.top .wrap { justify-content:space-between; }
+    nav.bottom { display:flex; position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); z-index:10; }
+    nav.bottom a { flex:1; text-align:center; padding:14px 4px; font-size:14px; }
+    nav.bottom a.active { background:var(--accent); color:#fff; font-weight:700; }
+    main { padding-bottom:80px; }
+    .grid { grid-template-columns:1fr; }
+    .gcard { display:flex; } .gcard .cover { width:90px; min-height:90px; font-size:12px; flex:none; } .gcard .info { flex:1; }
+    .filters, .detail { grid-template-columns:1fr; }
+    .detail .cover { min-height:160px; }
+    .listrow { flex-wrap:wrap; }
+    .mobile-only { display:inline-block !important; }
+  }
+  .mobile-only { display:none; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/* ===== Демонстрационные данные (вымышленные игры) ===== */
+const GENRES = ["Хоррор","Шутер","Приключения","RPG","Стратегия","Выживание","Головоломка","Платформер"];
+const MOODS = ["Расслабиться","Напряжение","Азарт","Приключение"];
+const THEMES = ["Детектив","Фэнтези","Постапокалипсис","Космос"];
+const FMT = { single:"Одиночная", multi:"Мультиплеер", coop:"Кооператив" };
+const GAMES = [
+ {id:1, title:"Шёпот старого маяка", genres:["Хоррор","Приключения"], formats:["single"], theme:"Детектив", mood:"Напряжение", price:499, sale:0, hours:8, players:null, rating:4.6, votes:120, desc:"Детективный хоррор: вы расследуете исчезновение смотрителя маяка. Атмосферная история с неожиданными поворотами."},
+ {id:2, title:"Последний рубеж", genres:["Шутер","Выживание"], formats:["coop"], theme:"Постапокалипсис", mood:"Азарт", price:899, sale:30, hours:15, players:[2,4], rating:4.4, votes:310, desc:"Кооперативный шутер на выживание: команда из 2–4 игроков обороняет последнее убежище."},
+ {id:3, title:"Хроники Эльдории", genres:["RPG","Приключения"], formats:["single"], theme:"Фэнтези", mood:"Приключение", price:1299, sale:0, hours:60, players:null, rating:4.8, votes:540, desc:"Большая ролевая игра с глубоким сюжетом, выбором реплик и десятками побочных историй."},
+ {id:4, title:"Арена стратегов", genres:["Стратегия"], formats:["multi"], theme:"Фэнтези", mood:"Азарт", price:0, sale:0, hours:100, players:[2,8], rating:4.1, votes:200, desc:"Бесплатная онлайн-стратегия: сражения до 8 игроков, сезонные турниры."},
+ {id:5, title:"Тихая гавань", genres:["Головоломка","Приключения"], formats:["single"], theme:"Детектив", mood:"Расслабиться", price:299, sale:0, hours:5, players:null, rating:4.5, votes:80, desc:"Спокойная игра-головоломка в портовом городке: находите подсказки и открывайте секреты."},
+ {id:6, title:"Космический дозор", genres:["Шутер","Стратегия"], formats:["multi"], theme:"Космос", mood:"Азарт", price:749, sale:50, hours:40, players:[2,6], rating:4.2, votes:150, desc:"Командные сражения на космических станциях с тактическим управлением отрядом."},
+ {id:7, title:"Тёмный лес", genres:["Хоррор","Выживание"], formats:["coop"], theme:"Постапокалипсис", mood:"Напряжение", price:599, sale:20, hours:12, players:[2,4], rating:4.3, votes:95, desc:"Кооперативный хоррор: группа друзей пытается выбраться из заброшенного леса до рассвета."},
+ {id:8, title:"Город без имени", genres:["Приключения","RPG"], formats:["single"], theme:"Детектив", mood:"Напряжение", price:999, sale:0, hours:25, players:null, rating:4.7, votes:260, desc:"Сюжетная детективная RPG: расследуйте дела, допрашивайте свидетелей, влияйте на финал."},
+ {id:9, title:"Пиксельный забег", genres:["Платформер"], formats:["single","coop"], theme:"Фэнтези", mood:"Расслабиться", price:199, sale:0, hours:6, players:[2,2], rating:4.0, votes:60, desc:"Лёгкий платформер для одного или для двоих на одном экране."},
+ {id:10, title:"Командная зачистка", genres:["Шутер"], formats:["multi","coop"], theme:"Постапокалипсис", mood:"Азарт", price:0, sale:0, hours:200, players:[2,5], rating:3.9, votes:400, desc:"Динамичный командный шутер: режимы 5 на 5 и кооперативные миссии."},
+ {id:11, title:"Забытые руины", genres:["Приключения","Головоломка"], formats:["single"], theme:"Фэнтези", mood:"Приключение", price:449, sale:0, hours:10, players:null, rating:4.4, votes:110, desc:"Исследуйте древние руины, решайте загадки и собирайте историю исчезнувшей цивилизации."},
+ {id:12, title:"Ферма на краю света", genres:["Выживание"], formats:["single","coop"], theme:"Постапокалипсис", mood:"Расслабиться", price:349, sale:10, hours:30, players:[2,4], rating:4.5, votes:140, desc:"Спокойное выживание: стройте ферму, растите урожай, играйте в одиночку или с друзьями."}
+];
+const byId = id => GAMES.find(g => g.id === Number(id));
+const STEAM_HISTORY = [3, 8, 1];
+
+/* ===== Состояние ===== */
+const STORE_KEY = "game-recs-prototype";
+let state = { user:null, steam:false, history:[], want:[], done:[], ratings:{}, subscribed:false, email:"" };
+try { const s = localStorage.getItem(STORE_KEY); if (s) state = Object.assign(state, JSON.parse(s)); } catch(e) {}
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e) {} }
+const ui = { authMode:"login", gamesTab:"want", filters:{q:"",genre:"",formats:[],mt:"",pMin:"",pMax:"",time:""}, party:null };
+
+/* ===== Вспомогательные функции ===== */
+const $app = document.getElementById("app");
+const finalPrice = g => Math.round(g.price * (1 - g.sale/100));
+const priceHtml = g => g.price === 0 ? '<span class="price">Бесплатно</span>' :
+  (g.sale ? `<span class="price"><s>${g.price} ₽</s>${finalPrice(g)} ₽</span><span class="badge">−${g.sale}%</span>` : `<span class="price">${g.price} ₽</span>`);
+const avgRating = g => { const r = state.ratings[g.id]; return (((g.rating*g.votes) + (r||0)) / (g.votes + (r?1:0))).toFixed(1).replace(".",","); };
+const cover = (g) => { const h = (g.id*47)%360; return `<div class="cover" style="background:linear-gradient(135deg,hsl(${h} 55% 45%),hsl(${(h+50)%360} 55% 28%))">${g.title}</div>`; };
+const fmtList = g => g.formats.map(f => FMT[f]).join(" / ");
+function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(()=>t.classList.remove("show"), 2600); }
+const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+
+function recommend() {
+  const gw = {}, fw = {}; const liked = [];
+  const add = (id, w) => { const g = byId(id); if(!g) return; g.genres.forEach(x => gw[x] = (gw[x]||0)+w); g.formats.forEach(x => fw[x] = (fw[x]||0)+w*0.5); if (w > 0) liked.push(g); };
+  state.history.forEach(id => add(id, 2)); state.done.forEach(id => add(id, 2));
+  Object.entries(state.ratings).forEach(([id, r]) => add(id, r - 3));
+  const has = liked.length > 0;
+  const list = GAMES.filter(g => !state.done.includes(g.id)).map(g => {
+    let score = g.rating * 0.1; g.genres.forEach(x => score += gw[x]||0); g.formats.forEach(x => score += fw[x]||0);
+    const src = liked.filter(l => l.id !== g.id).sort((a,b) => b.genres.filter(x=>g.genres.includes(x)).length - a.genres.filter(x=>g.genres.includes(x)).length)[0];
+    const share = src ? src.genres.filter(x=>g.genres.includes(x)).length : 0;
+    return {g, score, reason: has && share ? "Похоже на: " + src.title : (has ? "Подходит вашим вкусам" : "Популярное")};
+  }).sort((a,b) => b.score - a.score);
+  return { has, items: list.slice(0,4) };
+}
+function gameCard(g, reason) {
+  return `<a class="gcard" href="#/game/${g.id}" data-test="game-card" data-id="${g.id}" data-price="${finalPrice(g)}" data-hours="${g.hours}" data-genres="${g.genres.join(",")}" data-formats="${g.formats.join(",")}" data-mood="${g.mood}" data-theme="${g.theme}">
+    ${cover(g)}<div class="info"><div class="title">${g.title}</div><div class="meta">${g.genres.join(", ")} · ${fmtList(g)}</div><div>${priceHtml(g)}</div>${reason?`<div class="reason">${reason}</div>`:""}</div></a>`;
+}
+function stars(id) { const r = state.ratings[id]||0; let s = ""; for (let i=1;i<=5;i++) s += `<button type="button" data-action="rate" data-id="${id}" data-val="${i}" aria-label="Оценка ${i}">${i<=r?"★":"☆"}</button>`; return `<span class="stars" data-test="stars" data-rating="${r}">${s}</span>`; }
+
+/* ===== Шаблоны экранов ===== */
+function shell(active, content) {
+  const links = [["#/home","Главная","home"],["#/search","Подбор","search"],["#/games","Мои игры","games"],["#/profile","Профиль","profile"]];
+  const nav = links.map(([h,t,k]) => `<a href="${h}" class="${active===k?"active":""}" data-test="nav-${k}">${t}</a>`).join("");
+  return `<header class="top"><div class="wrap"><span class="logo">Подбор игр</span>
+    <nav class="main">${nav}<span class="spacer"></span><button data-action="logout" data-test="logout">Выйти</button></nav>
+    <button class="btn alt small mobile-only" data-action="logout">Выйти</button></div></header>
+    <main><div class="wrap">${content}</div></main>
+    <nav class="bottom">${nav}</nav>`;
+}
+function screenLogin() {
+  const reg = ui.authMode === "register";
+  return `<div class="authbox"><span class="logo">Подбор игр — сервис рекомендаций компьютерных игр</span>
+   <div class="panel"><div class="tabs"><button class="${!reg?"active":""}" data-action="auth-mode" data-mode="login" data-test="tab-login">Вход</button><button class="${reg?"active":""}" data-action="auth-mode" data-mode="register" data-test="tab-register">Регистрация</button></div>
+   <form id="auth-form" novalidate>
+    <label class="field">Эл. почта<input type="email" id="a-email" data-test="email" placeholder="name@example.com" autocomplete="off"></label>
+    <label class="field">Пароль<input type="password" id="a-pass" data-test="password" placeholder="Не менее 6 символов"></label>
+    ${reg?`<label class="field">Повторите пароль<input type="password" id="a-pass2" data-test="password2"></label>`:""}
+    <div class="err" id="auth-err" data-test="auth-error"></div>
+    <button class="btn" style="width:100%" type="submit" data-test="auth-submit">${reg?"Зарегистрироваться":"Войти"}</button></form>
+   <p class="note" style="text-align:center">или</p>
+   <button class="btn alt" style="width:100%" data-action="steam-login" data-test="steam-login">Войти через Steam</button></div>
+   <p class="note" style="text-align:center">Демонстрационный прототип: данные не отправляются на сервер.</p></div>`;
+}
+function screenHome() {
+  const rec = recommend();
+  const sale = GAMES.filter(g => g.sale > 0).sort((a,b)=>b.sale-a.sale).slice(0,4);
+  const fresh = GAMES.filter(g => g.id >= 11);
+  return shell("home", `
+   <form class="row" id="home-search" style="margin-bottom:14px"><input type="text" class="grow" id="q" data-test="home-search" placeholder="Поиск игры по названию"><button class="btn" type="submit" data-test="home-search-btn">Найти</button></form>
+   ${!state.steam ? `<div class="banner" data-test="steam-banner">Подключите Steam, чтобы рекомендации учитывали вашу игровую историю. <a href="#/profile" style="color:var(--accent-dark);text-decoration:underline">Перейти в профиль</a></div>` : ""}
+   <div class="row" style="justify-content:space-between"><h1 style="margin:0" data-test="rec-title">${rec.has?"Рекомендации для вас (на основе вашей игровой истории)":"Популярные игры"}</h1><button class="btn alt" data-action="random" data-test="random">Случайная игра</button></div>
+   <div class="grid" style="margin-top:14px" data-test="rec-grid">${rec.items.map(i => gameCard(i.g, i.reason)).join("")}</div>
+   <h2>Новинки и скидки</h2>
+   <div class="grid">${[...sale, ...fresh].slice(0,4).map(g => gameCard(g)).join("")}</div>
+   <h2>Рассылка новинок и скидок</h2>
+   <div class="panel">${state.subscribed ? `<div data-test="sub-ok">✔ Вы подписаны на рассылку: ${state.email}</div>` :
+    `<form class="row" id="sub-form" novalidate><span class="grow" style="min-width:220px">Получайте новинки и скидки на почту:</span><input type="email" id="sub-email" data-test="sub-email" class="grow" placeholder="эл. почта"><button class="btn" type="submit" data-test="sub-btn">Подписаться</button></form><div class="err" id="sub-err" data-test="sub-error"></div>`}</div>`);
+}
+function screenSearch() {
+  const f = ui.filters;
+  const opt = (arr, v) => arr.map(x => `<option ${v===x?"selected":""}>${x}</option>`).join("");
+  return shell("search", `<h1>Подбор и фильтры</h1>
+   <div class="filters"><form class="panel" id="filter-form">
+     <label class="field">Жанр<select id="f-genre" data-test="f-genre"><option value="">Любой</option>${opt(GENRES,f.genre)}</select></label>
+     <div class="field">Формат<div class="checks" id="f-formats">${Object.entries(FMT).map(([k,v]) => `<label><input type="checkbox" value="${k}" data-test="f-${k}" ${f.formats.includes(k)?"checked":""}>${v}</label>`).join("")}</div></div>
+     <label class="field">Настроение / тематика<select id="f-mt" data-test="f-mt"><option value="">Любое</option><optgroup label="Настроение">${opt(MOODS,f.mt)}</optgroup><optgroup label="Тематика">${opt(THEMES,f.mt)}</optgroup></select></label>
+     <div class="field">Цена, ₽<div class="row"><input type="number" min="0" id="f-pmin" data-test="f-pmin" placeholder="от" value="${f.pMin}" class="grow"><input type="number" min="0" id="f-pmax" data-test="f-pmax" placeholder="до" value="${f.pMax}" class="grow"></div></div>
+     <label class="field">Время прохождения<select id="f-time" data-test="f-time"><option value="">Любое</option><option value="s" ${f.time==="s"?"selected":""}>до 10 ч</option><option value="m" ${f.time==="m"?"selected":""}>10–30 ч</option><option value="l" ${f.time==="l"?"selected":""}>более 30 ч</option></select></label>
+     <button class="btn" type="submit" style="width:100%" data-test="apply">Применить</button>
+     <a class="btn alt" href="#/party" style="display:block;margin-top:10px" data-test="to-party">Подобрать игру для компании друзей →</a>
+   </form>
+   <div><div class="row" style="justify-content:space-between;margin-bottom:10px"><div id="found" data-test="found"></div>${f.q?`<button class="btn alt small" data-action="reset-q" data-test="reset-q">Поиск: «${f.q}» ✕</button>`:""}</div><div class="grid" id="results" data-test="results"></div></div></div>`);
+}
+function applyFilters() {
+  const f = ui.filters;
+  const res = GAMES.filter(g => {
+    if (f.q && !g.title.toLowerCase().includes(f.q.toLowerCase())) return false;
+    if (f.genre && !g.genres.includes(f.genre)) return false;
+    if (f.formats.length && !f.formats.some(x => g.formats.includes(x))) return false;
+    if (f.mt && g.mood !== f.mt && g.theme !== f.mt) return false;
+    if (f.pMin !== "" && finalPrice(g) < Number(f.pMin)) return false;
+    if (f.pMax !== "" && finalPrice(g) > Number(f.pMax)) return false;
+    if (f.time === "s" && !(g.hours <= 10)) return false;
+    if (f.time === "m" && !(g.hours > 10 && g.hours <= 30)) return false;
+    if (f.time === "l" && !(g.hours > 30)) return false;
+    return true;
+  });
+  document.getElementById("found").textContent = "Найдено игр: " + res.length;
+  document.getElementById("results").innerHTML = res.length ? res.map(g => gameCard(g)).join("") : '<div class="empty">Ничего не найдено. Измените условия фильтров.</div>';
+}
+function screenGame(id) {
+  const g = byId(id); if (!g) return shell("search", '<div class="empty">Игра не найдена</div>');
+  const want = state.want.includes(g.id), done = state.done.includes(g.id);
+  const similar = GAMES.filter(x => x.id !== g.id).map(x => ({x, n:x.genres.filter(y=>g.genres.includes(y)).length})).filter(o=>o.n>0).sort((a,b)=>b.n-a.n).slice(0,4);
+  return shell("search", `<div class="detail"><div>${cover(g)}</div><div>
+    <h1 data-test="g-title">${g.title}</h1>
+    <p class="meta" data-test="g-meta">Жанр: ${g.genres.join(", ")} · Формат: ${fmtList(g)} · Время прохождения: ${g.hours} ч · ${g.theme}, ${g.mood.toLowerCase()}</p>
+    <p data-test="g-price">Цена: ${priceHtml(g)}</p>
+    <div class="row" style="margin:12px 0"><button class="btn ${want?"on":""}" data-action="want" data-id="${g.id}" data-test="btn-want">${want?"✔ В списке «Хочу поиграть»":"Хочу поиграть"}</button><button class="btn alt ${done?"on":""}" data-action="done" data-id="${g.id}" data-test="btn-done">${done?"✔ Уже прошёл":"Уже прошёл"}</button></div>
+    <div class="panel">Ваша оценка: ${stars(g.id)}</div>
+    <h2>Описание</h2><p data-test="g-desc">${g.desc}</p>
+    <p data-test="g-rating">Оценка пользователей: ★ ${avgRating(g)} из 5 (оценок: ${g.votes + (state.ratings[g.id]?1:0)})</p></div></div>
+    <h2>Похожие игры</h2><div class="grid">${similar.map(o => gameCard(o.x)).join("")}</div>`);
+}
+function screenGames() {
+  const tab = ui.gamesTab;
+  const ids = tab === "want" ? state.want : tab === "done" ? state.done : Object.keys(state.ratings).map(Number);
+  const rows = ids.map(id => byId(id)).filter(Boolean).map(g => `<div class="listrow" data-test="list-row" data-id="${g.id}">${cover(g)}<div class="grow"><a href="#/game/${g.id}"><b>${g.title}</b></a><div class="meta">${g.genres.join(", ")} · ${fmtList(g)}</div></div>${stars(g.id)}${tab!=="rated"?`<button class="btn alt small" data-action="remove" data-id="${g.id}" data-test="remove">Убрать</button>`:""}</div>`).join("");
+  const T = (k,t) => `<button class="${tab===k?"active":""}" data-action="games-tab" data-tab="${k}" data-test="tab-${k}">${t}</button>`;
+  return shell("games", `<h1>Мои игры</h1><div class="tabs">${T("want","Хочу поиграть")}${T("done","Уже прошёл")}${T("rated","Мои оценки")}</div>
+   <div data-test="list">${rows || '<div class="empty" data-test="list-empty">Список пока пуст.</div>'}</div>
+   <p class="note">Оценки используются для улучшения рекомендаций.</p><a class="btn" href="#/search" data-test="find-new">Найти новые игры</a>`);
+}
+function screenParty() {
+  const p = ui.party || {n:2, formats:["multi","coop"], genre:"", budget:""};
+  return shell("search", `<h1>Подбор игры для компании</h1>
+   <form class="panel" id="party-form"><label class="field">Количество игроков<select id="p-n" data-test="p-n">${[2,3,4,5,6,7,8].map(n=>`<option ${p.n===n?"selected":""}>${n}</option>`).join("")}</select></label>
+   <div class="field">Формат игры<div class="checks"><label><input type="checkbox" value="multi" data-test="p-multi" ${p.formats.includes("multi")?"checked":""}>Мультиплеер</label><label><input type="checkbox" value="coop" data-test="p-coop" ${p.formats.includes("coop")?"checked":""}>Кооператив</label></div></div>
+   <label class="field">Жанр (по желанию)<select id="p-genre" data-test="p-genre"><option value="">Любой</option>${GENRES.map(x=>`<option ${p.genre===x?"selected":""}>${x}</option>`).join("")}</select></label>
+   <label class="field">Бюджет на человека, ₽ (до)<input type="number" min="0" id="p-budget" data-test="p-budget" value="${p.budget}" placeholder="не ограничен"></label>
+   <button class="btn" type="submit" data-test="p-submit">Подобрать игры</button></form>
+   <h2>Подходящие игры</h2><div class="grid" id="p-results" data-test="p-results">${ui.party?partyResults(p):'<div class="empty">Укажите параметры и нажмите «Подобрать игры».</div>'}</div>`);
+}
+function partyResults(p) {
+  const res = GAMES.filter(g => g.players && g.formats.some(f => p.formats.includes(f)) && p.n >= g.players[0] && p.n <= g.players[1]
+    && (!p.genre || g.genres.includes(p.genre)) && (p.budget === "" || finalPrice(g) <= Number(p.budget)));
+  return res.length ? res.map(g => gameCard(g, `Игроков: ${g.players[0]}–${g.players[1]}`)).join("") : '<div class="empty" data-test="p-empty">Подходящих игр не найдено. Измените условия.</div>';
+}
+function screenProfile() {
+  return shell("profile", `<h1>Профиль и настройки</h1>
+   <div class="panel"><h2 style="margin-top:0">Игровая история Steam</h2>
+    <div class="row"><span class="grow" data-test="steam-status">Статус: ${state.steam?"подключена (игр в истории: "+state.history.length+")":"не подключена"}</span>
+    ${state.steam?`<button class="btn alt" data-action="steam-update" data-test="steam-update">Обновить историю</button>`:`<button class="btn" data-action="steam-connect" data-test="steam-connect">Подключить Steam</button>`}</div></div>
+   <form class="panel" id="profile-form" style="margin-top:14px" novalidate>
+    <label class="checks"><input type="checkbox" id="pr-sub" data-test="pr-sub" ${state.subscribed?"checked":""}> Получать рассылку новинок и скидок на эл. почту</label>
+    <label class="field">Эл. почта<input type="email" id="pr-email" data-test="pr-email" value="${state.email||state.user||""}"></label>
+    <div class="err" id="pr-err" data-test="pr-error"></div>
+    <div class="row"><button class="btn" type="submit" data-test="pr-save">Сохранить</button><button class="btn alt" type="button" data-action="change-pass" data-test="change-pass">Сменить пароль</button><button class="btn alt" type="button" data-action="logout" data-test="logout2">Выйти из аккаунта</button></div></form>`);
+}
+
+/* ===== Маршрутизация ===== */
+function route() {
+  const h = location.hash || "#/login"; const parts = h.replace("#/","").split("/");
+  const page = parts[0];
+  if (!state.user && page !== "login") { location.hash = "#/login"; return; }
+  if (state.user && page === "login") { location.hash = "#/home"; return; }
+  let html = "";
+  if (page === "login") html = screenLogin();
+  else if (page === "home") html = screenHome();
+  else if (page === "search") { html = screenSearch(); }
+  else if (page === "game") html = screenGame(parts[1]);
+  else if (page === "games") html = screenGames();
+  else if (page === "party") html = screenParty();
+  else if (page === "profile") html = screenProfile();
+  else html = shell("home", '<div class="empty">Страница не найдена</div>');
+  $app.innerHTML = html; window.scrollTo(0,0);
+  if (page === "search") applyFilters();
+}
+window.addEventListener("hashchange", route);
+
+/* ===== Обработчики ===== */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-action]"); if (!b) return; const a = b.dataset.action, id = Number(b.dataset.id);
+  if (a === "auth-mode") { ui.authMode = b.dataset.mode; route(); }
+  else if (a === "steam-login") { state.user = "steam-user"; state.steam = true; state.history = STEAM_HISTORY.slice(); save(); location.hash = "#/home"; route(); }
+  else if (a === "logout") { state.user = null; save(); location.hash = "#/login"; route(); }
+  else if (a === "random") { const pool = GAMES.filter(g => !state.done.includes(g.id)); location.hash = "#/game/" + pool[Math.floor(Math.random()*pool.length)].id; }
+  else if (a === "want") { const i = state.want.indexOf(id); if (i>=0) { state.want.splice(i,1); toast("Игра убрана из списка «Хочу поиграть»"); } else { state.want.push(id); state.done = state.done.filter(x=>x!==id); toast("Игра добавлена в «Хочу поиграть»"); } save(); route(); }
+  else if (a === "done") { const i = state.done.indexOf(id); if (i>=0) { state.done.splice(i,1); } else { state.done.push(id); state.want = state.want.filter(x=>x!==id); toast("Игра добавлена в «Уже прошёл»"); } save(); route(); }
+  else if (a === "rate") { state.ratings[id] = Number(b.dataset.val); save(); toast("Оценка сохранена, рекомендации обновлены"); route(); }
+  else if (a === "remove") { state.want = state.want.filter(x=>x!==id); state.done = state.done.filter(x=>x!==id); save(); route(); }
+  else if (a === "games-tab") { ui.gamesTab = b.dataset.tab; route(); }
+  else if (a === "reset-q") { ui.filters.q = ""; route(); }
+  else if (a === "steam-connect" || a === "steam-update") { state.steam = true; state.history = STEAM_HISTORY.slice(); save(); toast("Игровая история Steam импортирована"); route(); }
+  else if (a === "change-pass") toast("Ссылка для смены пароля отправлена на почту (демонстрация)");
+});
+document.addEventListener("submit", e => {
+  e.preventDefault(); const id = e.target.id;
+  if (id === "auth-form") {
+    const em = document.getElementById("a-email").value.trim(), pw = document.getElementById("a-pass").value, err = document.getElementById("auth-err");
+    if (!validEmail(em)) return err.textContent = "Введите корректную эл. почту";
+    if (pw.length < 6) return err.textContent = "Пароль должен содержать не менее 6 символов";
+    if (ui.authMode === "register" && pw !== document.getElementById("a-pass2").value) return err.textContent = "Пароли не совпадают";
+    state.user = em; state.email = em; save(); location.hash = "#/home"; route();
+  } else if (id === "home-search") { ui.filters = {q:document.getElementById("q").value.trim(),genre:"",formats:[],mt:"",pMin:"",pMax:"",time:""}; location.hash = "#/search"; route(); }
+  else if (id === "sub-form") {
+    const em = document.getElementById("sub-email").value.trim(), err = document.getElementById("sub-err");
+    if (!validEmail(em)) return err.textContent = "Введите корректную эл. почту";
+    state.subscribed = true; state.email = em; save(); toast("Вы подписаны на рассылку"); route();
+  } else if (id === "filter-form") {
+    ui.filters = Object.assign(ui.filters, {genre:document.getElementById("f-genre").value, formats:[...document.querySelectorAll("#f-formats input:checked")].map(i=>i.value),
+      mt:document.getElementById("f-mt").value, pMin:document.getElementById("f-pmin").value, pMax:document.getElementById("f-pmax").value, time:document.getElementById("f-time").value});
+    applyFilters();
+  } else if (id === "party-form") {
+    ui.party = {n:Number(document.getElementById("p-n").value), formats:[...document.querySelectorAll("#party-form input[type=checkbox]:checked")].map(i=>i.value), genre:document.getElementById("p-genre").value, budget:document.getElementById("p-budget").value};
+    if (!ui.party.formats.length) ui.party.formats = ["multi","coop"];
+    document.getElementById("p-results").innerHTML = partyResults(ui.party);
+  } else if (id === "profile-form") {
+    const em = document.getElementById("pr-email").value.trim(), want = document.getElementById("pr-sub").checked, err = document.getElementById("pr-err");
+    if (!validEmail(em)) return err.textContent = "Введите корректную эл. почту";
+    state.email = em; state.subscribed = want; save(); err.textContent = ""; toast("Настройки сохранены");
+  }
+});
+route();
+</script>
+</body>
+</html>
