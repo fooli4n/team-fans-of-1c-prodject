@@ -38,5 +38,5 @@
 ## Прототип
 
 Онлайн-версия: https://fooli4n.github.io/team-fans-of-1c-prodject/practical-work-07/src/indexx(2).html
-Файл: [`practical-work-07/src/index.html`](practical-work-07/src/indexx(2).html)
+Файл: [`practical-work-07/src/indexx(2).html`](practical-work-07/src/indexx(2).html)
 Все игры и данные в прототипе вымышленные.
